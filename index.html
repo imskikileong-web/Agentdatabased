@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIKI Property Agent CRM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Segoe UI,Arial,sans-serif}
+body{background:#f5f7fb;color:#102033}.app{display:flex;min-height:100vh}
+.sidebar{width:250px;height:100vh;position:fixed;background:linear-gradient(180deg,#071d3b,#041225);color:white;padding:26px 18px}.logo{font-size:26px;font-weight:900;letter-spacing:2px;margin-bottom:36px}.logo span{display:block;font-size:11px;opacity:.75;margin-top:4px}.menu a{display:flex;gap:12px;padding:14px;border-radius:14px;margin-bottom:8px;color:#dbeafe;text-decoration:none;font-size:14px}.menu a.active,.menu a:hover{background:#0b5ed7;color:white}
+.main{margin-left:250px;width:calc(100% - 250px);padding:26px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.title{font-size:27px;font-weight:900;color:#0b1f3a}.subtitle{color:#64748b;font-size:14px;margin-top:5px}.sync{display:inline-block;margin-top:10px;background:#dcfce7;color:#166534;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700}.sync.error{background:#fee2e2;color:#b91c1c}.user{background:white;border:1px solid #e5e7eb;padding:12px 16px;border-radius:14px;box-shadow:0 8px 20px rgba(15,23,42,.05);font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}.card{background:white;border-radius:20px;padding:22px;border:1px solid #e8eef5;box-shadow:0 10px 28px rgba(15,23,42,.06)}.card small{color:#64748b;font-weight:600}.card h2{font-size:34px;margin:8px 0;font-weight:900}.blue{color:#2563eb}.cyan{color:#059669}.yellow{color:#d97706}.red{color:#dc2626}.purple{color:#7c3aed}
+.panel{background:white;border-radius:22px;border:1px solid #e5e7eb;box-shadow:0 10px 28px rgba(15,23,42,.06);overflow:hidden}.panel-header{padding:22px;display:flex;justify-content:space-between;align-items:center;gap:14px}.panel-header h3{font-size:19px;font-weight:900}.controls{display:flex;gap:10px;flex-wrap:wrap}input,select,button{padding:11px 14px;border-radius:12px;border:1px solid #dbe1ea;font-size:14px;outline:none;background:white}input:focus,select:focus{border-color:#0b5ed7;box-shadow:0 0 0 3px rgba(11,94,215,.12)}button{background:#0b5ed7;color:white;border:none;font-weight:800;cursor:pointer}button:hover{opacity:.9}button.secondary{background:white;color:#0f172a;border:1px solid #dbe1ea}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1250px}thead{background:#071d3b;color:white}th{padding:15px 16px;text-align:left;font-size:12px;font-weight:900;letter-spacing:.35px;text-transform:uppercase;white-space:nowrap}td{padding:15px 16px;border-bottom:1px solid #e5e7eb;font-size:13.5px;color:#1e293b;vertical-align:middle}tbody tr:hover{filter:brightness(.985)}tbody tr.safe{background:#e8fff7}tbody tr.warning{background:#fff4c7}tbody tr.danger{background:#ffe0d6}.agent-name{font-weight:900;color:#0f172a}.days{font-size:17px;font-weight:900}.days.safe{color:#059669}.days.warning{color:#d97706}.days.danger{color:#dc2626}.badge{padding:7px 12px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap}.badge.safe{background:#bbf7d0;color:#047857}.badge.warning{background:#fde68a;color:#92400e}.badge.danger{background:#fecaca;color:#b91c1c}.action-btn{padding:8px 12px;border-radius:10px;font-size:12px}.link{color:#0b5ed7;font-weight:800;text-decoration:none}.link:hover{text-decoration:underline}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);align-items:center;justify-content:center;z-index:99}.modal-box{width:760px;max-width:94%;max-height:90vh;overflow:auto;background:white;border-radius:22px;padding:26px;box-shadow:0 25px 60px rgba(15,23,42,.25)}.modal-box h3{font-size:22px;font-weight:900}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.field label{display:block;font-size:12px;font-weight:900;color:#475569;margin-bottom:6px}.field input{width:100%}.modal-actions{margin-top:20px;display:flex;justify-content:flex-end;gap:10px}.note{padding:14px 22px;color:#64748b;font-size:13px;border-top:1px solid #e5e7eb}
+@media(max-width:1050px){.sidebar{display:none}.main{margin-left:0;width:100%}.cards{grid-template-columns:1fr 1fr}.panel-header{flex-direction:column;align-items:flex-start}}@media(max-width:600px){.cards{grid-template-columns:1fr}.topbar{flex-direction:column;align-items:flex-start;gap:12px}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar"><div class="logo">KIKI <span>PROPERTY AGENT CRM</span></div><nav class="menu"><a class="active">🏠 Dashboard</a><a>👥 Agent List</a><a>📌 Follow Up</a><a>📅 Event Planning</a><a>📁 Case Tracking</a><a>📊 Reports</a><a>⚙️ Settings</a></nav></aside>
+<main class="main">
+  <div class="topbar"><div><div class="title">Property Agent CRM Dashboard</div><div class="subtitle">Google Sheet is the master database. Website table follows Sheet header/order exactly.</div><div class="sync" id="syncStatus">⏳ Loading Google Sheet...</div></div><div class="user">Kiki Leong</div></div>
+  <section class="cards"><div class="card"><small>Total Agents</small><h2 class="blue" id="totalAgents">0</h2><small>All sheet rows</small></div><div class="card"><small>Safe Contact</small><h2 class="cyan" id="safeCount">0</h2><small>0 - 7 days</small></div><div class="card"><small>Need Follow Up</small><h2 class="yellow" id="warningCount">0</h2><small>8 - 14 days</small></div><div class="card"><small>Urgent Follow Up</small><h2 class="red" id="dangerCount">0</h2><small>Above 14 days / No date</small></div><div class="card"><small>Sheet Columns</small><h2 class="purple" id="columnCount">0</h2><small>Follow Sheet header</small></div></section>
+  <section class="panel"><div class="panel-header"><h3>Agent Details</h3><div class="controls"><input id="searchInput" placeholder="Search any sheet field..." oninput="renderTable()"><select id="colorFilter" onchange="renderTable()"><option value="">All Color</option><option value="safe">青色 0-7 days</option><option value="warning">黄色 8-14 days</option><option value="danger">红色 >14 days / No date</option></select><button onclick="openModal()">+ Add Agent</button><button class="secondary" onclick="loadFromSheet()">Refresh Sheet</button></div></div>
+    <div class="table-wrap"><table><thead><tr id="tableHeader"></tr></thead><tbody id="agentTable"></tbody></table></div>
+    <div class="note">Table column order is generated from Google Sheet row 1. Color is calculated from the “Last Contact” column.</div>
+  </section>
+</main></div>
+<div class="modal" id="agentModal"><div class="modal-box"><h3 id="modalTitle">Add Agent</h3><div class="form-grid" id="dynamicForm"></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="saveAgent()">Save to Sheet</button></div></div></div>
+<script>
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycby7oRw2fweQEpZ1dsJuGQKoAe6XlT3kTJpRPxbORZNl9tjJBzjyBzBS2rSGboTK3iqnJA/exec";
+let headers = [];
+let rows = [];
+let editIndex = null;
+let isSaving = false;
+
+function normalize(v){return String(v || "").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function lastContactIndex(){
+  let idx = headers.findIndex(h => normalize(h) === "lastcontact");
+  if(idx === -1) idx = headers.findIndex(h => normalize(h).includes("last") && normalize(h).includes("contact"));
+  return idx;
+}
+function isLastContactHeader(h){return normalize(h) === "lastcontact" || (normalize(h).includes("last") && normalize(h).includes("contact"));}
+
+function parseSheetDate(value){
+  if(!value) return null;
+  const raw = String(value).trim();
+  if(!raw || raw === "-" || raw.toLowerCase() === "no date") return null;
+
+  // yyyy-mm-dd
+  let m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(m) return new Date(Number(m[1]), Number(m[2])-1, Number(m[3]));
+
+  // dd/mm/yyyy or dd-mm-yyyy
+  m = raw.match(/^(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?$/);
+  if(m){
+    const year = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : new Date().getFullYear();
+    return new Date(year, Number(m[2])-1, Number(m[1]));
+  }
+
+  // 7 July / 7 Jul / 07 July 2026
+  m = raw.match(/^(\d{1,2})\s+([A-Za-z]+)(?:\s+(\d{2,4}))?$/);
+  if(m){
+    const months = {jan:0,january:0,feb:1,february:1,mar:2,march:2,apr:3,april:3,may:4,jun:5,june:5,jul:6,july:6,aug:7,august:7,sep:8,sept:8,september:8,oct:9,october:9,nov:10,november:10,dec:11,december:11};
+    const mon = months[m[2].toLowerCase()];
+    if(mon !== undefined){
+      const year = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : new Date().getFullYear();
+      return new Date(year, mon, Number(m[1]));
+    }
+  }
+
+  const d = new Date(raw);
+  if(!isNaN(d)) return d;
+  return null;
+}
+
+function toDateInputValue(value){
+  const d = parseSheetDate(value);
+  if(!d) return "";
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+
+function getDaysFromRow(row){
+  const idx = lastContactIndex();
+  if(idx === -1) return null;
+  const d = parseSheetDate(row[idx]);
+  if(!d) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  d.setHours(0,0,0,0);
+  return Math.floor((today - d) / 86400000);
+}
+function getStatus(days){
+  if(days === null || isNaN(days)) return "danger";
+  if(days > 14) return "danger";
+  if(days > 7) return "warning";
+  return "safe";
+}
+function getStatusText(status){return status === "danger" ? "Urgent" : status === "warning" ? "Follow Up" : "Safe";}
+function escapeHtml(v){return String(v ?? "").replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+function renderCell(value, header){
+  const text = String(value || "");
+  if(!text) return "-";
+  if(/^https?:\/\//i.test(text)) return `<a class="link" href="${escapeHtml(text)}" target="_blank">Open</a>`;
+  if(normalize(header).includes("phone")){
+    const clean = text.replace(/[^0-9]/g,"");
+    if(clean.length >= 8) return `${escapeHtml(text)}<br><a class="link" href="https://wa.me/6${clean.replace(/^6/,"")}" target="_blank">WhatsApp</a>`;
+  }
+  return escapeHtml(text);
+}
+
+async function loadFromSheet(){
+  const status = document.getElementById("syncStatus");
+  status.className = "sync"; status.textContent = "⏳ Loading Google Sheet...";
+  try{
+    const res = await fetch(SHEET_API_URL + "?t=" + Date.now());
+    const data = await res.json();
+    if(!data.success) throw new Error(data.message || "Sheet API returned false");
+    headers = data.headers || [];
+    rows = data.rows || [];
+    renderHeader(); renderForm(); renderTable(); updateCards();
+    status.textContent = `✅ Connected: ${data.sheetName || "Google Sheet"}`;
+  }catch(err){
+    status.className = "sync error";
+    status.textContent = "❌ Sheet connection error";
+    alert("Sheet connection error: " + err.message);
+  }
+}
+function renderHeader(){
+  const h = document.getElementById("tableHeader");
+  h.innerHTML = headers.map(x => `<th>${escapeHtml(x)}</th>`).join("") + `<th>Days</th><th>Status</th><th>Action</th>`;
+}
+function renderForm(){
+  const form = document.getElementById("dynamicForm");
+  form.innerHTML = headers.map((h,i)=>{
+    const type = isLastContactHeader(h) ? "date" : "text";
+    return `<div class="field"><label>${escapeHtml(h)}</label><input type="${type}" id="field_${i}" placeholder="${escapeHtml(h)}"></div>`;
+  }).join("");
+}
+function renderTable(){
+  const tbody = document.getElementById("agentTable");
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const color = document.getElementById("colorFilter").value;
+  tbody.innerHTML = "";
+  rows.forEach((row, originalIndex)=>{
+    const days = getDaysFromRow(row);
+    const st = getStatus(days);
+    if(color && st !== color) return;
+    if(search && !row.join(" ").toLowerCase().includes(search)) return;
+    const cells = headers.map((h,i)=>`<td class="${i===0?'agent-name':''}">${renderCell(row[i], h)}</td>`).join("");
+    tbody.innerHTML += `<tr class="${st}">${cells}<td><span class="days ${st}">${days === null ? "No Date" : days}</span></td><td><span class="badge ${st}">${getStatusText(st)}</span></td><td><button class="action-btn" onclick="editRow(${originalIndex})">Edit</button></td></tr>`;
+  });
+}
+function updateCards(){
+  let safe=0, warning=0, danger=0;
+  rows.forEach(r=>{const st=getStatus(getDaysFromRow(r)); if(st==='safe')safe++; else if(st==='warning')warning++; else danger++;});
+  document.getElementById("totalAgents").textContent = rows.length;
+  document.getElementById("safeCount").textContent = safe;
+  document.getElementById("warningCount").textContent = warning;
+  document.getElementById("dangerCount").textContent = danger;
+  document.getElementById("columnCount").textContent = headers.length;
+}
+function openModal(){
+  editIndex=null;
+  document.getElementById("modalTitle").textContent="Add Agent";
+  headers.forEach((h,i)=>{
+    const el = document.getElementById(`field_${i}`);
+    if(el) el.value="";
+  });
+  document.getElementById("agentModal").style.display="flex";
+}
+function closeModal(){document.getElementById("agentModal").style.display="none";}
+function editRow(index){
+  editIndex=index;
+  document.getElementById("modalTitle").textContent="Edit Agent";
+  const row=rows[index]||[];
+  headers.forEach((h,i)=>{
+    const el = document.getElementById(`field_${i}`);
+    if(!el) return;
+    el.value = isLastContactHeader(h) ? toDateInputValue(row[i]) : (row[i] || "");
+  });
+  document.getElementById("agentModal").style.display="flex";
+}
+async function saveAgent(){
+  if(isSaving) return;
+  isSaving = true;
+  const btn = document.querySelector(".modal-actions button:last-child");
+  const oldText = btn.textContent;
+  btn.textContent = "Saving...";
+  btn.disabled = true;
+
+  const row = headers.map((h,i)=>{
+    const el = document.getElementById(`field_${i}`);
+    return el ? el.value.trim() : "";
+  });
+  const action = editIndex === null ? "add" : "update";
+  const payload = action === "add" ? {action,row} : {action,rowIndex:editIndex,row};
+
+  try{
+    // no-cors avoids browser CORS block on Apps Script POST. We refresh after saving.
+    await fetch(SHEET_API_URL,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    });
+    document.getElementById("syncStatus").className = "sync";
+    document.getElementById("syncStatus").textContent = "✅ Saved to Sheet. Refreshing...";
+    closeModal();
+    setTimeout(loadFromSheet, 1200);
+  }catch(err){
+    alert("Save error: "+err.message);
+  }finally{
+    isSaving = false;
+    btn.textContent = oldText;
+    btn.disabled = false;
+  }
+}
+loadFromSheet();
+</script>
+</body>
+</html>
