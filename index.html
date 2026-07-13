@@ -28,7 +28,7 @@ body{background:#f5f7fb;color:#102033}.app{display:flex;min-height:100vh}
 </main></div>
 <div class="modal" id="agentModal"><div class="modal-box"><h3 id="modalTitle">Add Agent</h3><div class="form-grid" id="dynamicForm"></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="saveAgent()">Save to Sheet</button></div></div></div>
 <script>
-const SHEET_API_URL = "https://script.google.com/macros/s/AKfycby7oRw2fweQEpZ1dsJuGQKoAe6XlT3kTJpRPxbORZNl9tjJBzjyBzBS2rSGboTK3iqnJA/exec";
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwA5bJ73tnND0axTc4WZ9sD5ZlHwfP1x0C7N4QK9G89CtVfeHcME9dPgJni90hY_ZWBJA/exec";
 let headers = [];
 let rows = [];
 let editIndex = null;
@@ -113,19 +113,51 @@ function renderCell(value, header){
 
 async function loadFromSheet(){
   const status = document.getElementById("syncStatus");
-  status.className = "sync"; status.textContent = "⏳ Loading Google Sheet...";
+  status.className = "sync";
+  status.textContent = "⏳ Loading Google Sheet...";
+
   try{
-    const res = await fetch(SHEET_API_URL + "?t=" + Date.now());
-    const data = await res.json();
-    if(!data.success) throw new Error(data.message || "Sheet API returned false");
-    headers = data.headers || [];
-    rows = data.rows || [];
-    renderHeader(); renderForm(); renderTable(); updateCards();
+    const url = `${SHEET_API_URL}?action=list&t=${Date.now()}`;
+    const res = await fetch(url, {
+      method: "GET",
+      cache: "no-store",
+      redirect: "follow"
+    });
+
+    const raw = await res.text();
+    if(!res.ok){
+      throw new Error(`HTTP ${res.status}: ${raw.slice(0,180)}`);
+    }
+
+    let data;
+    try{
+      data = JSON.parse(raw);
+    }catch(parseError){
+      const looksLikeHtml = /<!doctype|<html|accounts\.google\.com/i.test(raw);
+      if(looksLikeHtml){
+        throw new Error("Apps Script returned a Google login/error page instead of JSON. Redeploy Web App with access set to Anyone.");
+      }
+      throw new Error("Apps Script did not return valid JSON: " + raw.slice(0,180));
+    }
+
+    if(!data.success) throw new Error(data.message || "Sheet API returned success=false");
+    if(!Array.isArray(data.headers) || !Array.isArray(data.rows)){
+      throw new Error("API format error: headers/rows are missing.");
+    }
+
+    headers = data.headers;
+    rows = data.rows;
+    renderHeader();
+    renderForm();
+    renderTable();
+    updateCards();
+    status.className = "sync";
     status.textContent = `✅ Connected: ${data.sheetName || "Google Sheet"}`;
   }catch(err){
+    console.error("Google Sheet connection error:", err);
     status.className = "sync error";
-    status.textContent = "❌ Sheet connection error";
-    alert("Sheet connection error: " + err.message);
+    status.textContent = "❌ Sheet connection error — click Refresh after redeploying Apps Script";
+    alert("Google Sheet connection error:\n\n" + err.message + "\n\nMost common fix: Apps Script → Deploy → Manage deployments → Web app → Execute as Me → Who has access: Anyone.");
   }
 }
 function renderHeader(){
@@ -200,11 +232,12 @@ async function saveAgent(){
 
   try{
     // no-cors avoids browser CORS block on Apps Script POST. We refresh after saving.
+    const body = new URLSearchParams();
+    body.set("payload", JSON.stringify(payload));
     await fetch(SHEET_API_URL,{
       method:"POST",
       mode:"no-cors",
-      headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify(payload)
+      body
     });
     document.getElementById("syncStatus").className = "sync";
     document.getElementById("syncStatus").textContent = "✅ Saved to Sheet. Refreshing...";
